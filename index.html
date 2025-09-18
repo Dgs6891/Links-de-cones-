@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de URL do Flaticon</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #2575fc;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .secondary-btn {
+            background: linear-gradient(to right, #5a6c7d, #7a8a9a);
+        }
+        
+        .danger-btn {
+            background: linear-gradient(to right, #dc3545, #c82333);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result h2 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .converted-url {
+            word-break: break-all;
+            padding: 15px;
+            background-color: #eee;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+        
+        .preview {
+            margin-top: 20px;
+        }
+        
+        .preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .size-selector {
+            margin: 15px 0;
+        }
+        
+        .size-selector label {
+            margin-right: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        select {
+            padding: 10px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+        
+        .example {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+        }
+        
+        .example h3 {
+            margin-bottom: 10px;
+            color: #2575fc;
+        }
+        
+        .example p {
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .success-message {
+            color: #28a745;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .history-section {
+            margin-top: 30px;
+            text-align: left;
+            display: none;
+        }
+        
+        .history-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .history-item {
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .history-item img {
+            max-width: 50px;
+            max-height: 50px;
+            margin-right: 15px;
+            border-radius: 5px;
+        }
+        
+        .history-url {
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .history-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .empty-history {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-style: italic;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background: #6a11cb;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Conversor de URL do Flaticon</h1>
+        
+        <p class="description">Cole abaixo o URL de um ícone do Flaticon para convertê-lo em um link direto de imagem. As conversões serão salvas automaticamente.</p>
+        
+        <div class="tabs">
+            <div class="tab active" id="converterTab">Conversor</div>
+            <div class="tab" id="historyTab">Histórico</div>
+        </div>
+        
+        <div id="converterSection">
+            <div class="input-group">
+                <input type="text" id="flaticonUrl" placeholder="Cole o URL do Flaticon aqui (ex: https://www.flaticon.com/free-icon/user_3110478)">
+            </div>
+            
+            <div class="size-selector">
+                <label for="size">Tamanho da imagem:</label>
+                <select id="size">
+                    <option value="32">32px</option>
+                    <option value="64">64px</option>
+                    <option value="128">128px</option>
+                    <option value="256">256px</option>
+                    <option value="512" selected>512px</option>
+                </select>
+            </div>
+            
+            <button id="convertBtn">Converter URL</button>
+            
+            <div class="success-message" id="successMessage">Conversão realizada com sucesso!</div>
+            <div class="error-message" id="errorMessage">URL inválido. Por favor, cole um URL válido do Flaticon.</div>
+            
+            <div class="result" id="result">
+                <h2>URL Convertido:</h2>
+                <div class="converted-url" id="convertedUrl"></div>
+                
+                <div class="preview">
+                    <h2>Preview:</h2>
+                    <img id="previewImage" src="" alt="Preview da imagem">
+                </div>
+            </div>
+            
+            <div class="example">
+                <h3>Exemplo de URLs válidos:</h3>
+                <p>• https://www.flaticon.com/free-icon/user_3110478</p>
+                <p>• https://www.flaticon.com/br/icone-gratis/seta_211990</p>
+                <p>• https://www.flaticon.com/premium-icon/email_3915301</p>
+            </div>
+        </div>
+        
+        <div class="history-section" id="historySection">
+            <h2>Histórico de Conversões</h2>
+            <button id="clearHistoryBtn" class="danger-btn">Limpar Histórico</button>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const convertBtn = document.getElementById('convertBtn');
+            const flaticonUrlInput = document.getElementById('flaticonUrl');
+            const convertedUrlElement = document.getElementById('convertedUrl');
+            const previewImage = document.getElementById('previewImage');
+            const resultDiv = document.getElementById('result');
+            const successMessage = document.getElementById('successMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            const sizeSelector = document.getElementById('size');
+            const historySection = document.getElementById('historySection');
+            const historyList = document.getElementById('historyList');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const converterSection = document.getElementById('converterSection');
+            const converterTab = document.getElementById('converterTab');
+            const historyTab = document.getElementById('historyTab');
+            
+            // Carregar histórico ao iniciar
+            loadHistory();
+            
+            // Alternar entre abas
+            converterTab.addEventListener('click', function() {
+                converterSection.style.display = 'block';
+                historySection.style.display = 'none';
+                converterTab.classList.add('active');
+                historyTab.classList.remove('active');
+            });
+            
+            historyTab.addEventListener('click', function() {
+                converterSection.style.display = 'none';
+                historySection.style.display = 'block';
+                historyTab.classList.add('active');
+                converterTab.classList.remove('active');
+                loadHistory(); // Recarregar histórico ao abrir a aba
+            });
+            
+            convertBtn.addEventListener('click', function() {
+                // Reset messages
+                successMessage.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                const flaticonUrl = flaticonUrlInput.value.trim();
+                const selectedSize = sizeSelector.value;
+                
+                // Verificar se o URL está vazio
+                if (!flaticonUrl) {
+                    showError('Por favor, insira um URL do Flaticon.');
+                    return;
+                }
+                
+                // Tentar extrair o ID do ícone do URL
+                const iconIdMatch = flaticonUrl.match(/(\d+)(?=\?|$)/);
+                
+                if (!iconIdMatch) {
+                    showError('Não foi possível encontrar o ID do ícone no URL fornecido.');
+                    return;
+                }
+                
+                const iconId = iconIdMatch[0];
+                const folderId = iconId.substring(0, iconId.length - 3);
+                
+                // Construir o novo URL
+                const convertedUrl = `https://cdn-icons-png.flaticon.com/${selectedSize}/${folderId}/${iconId}.png`;
+                
+                // Atualizar a interface
+                convertedUrlElement.textContent = convertedUrl;
+                
+                // Tentar carregar a imagem para verificar se existe
+                const img = new Image();
+                img.onload = function() {
+                    previewImage.src = convertedUrl;
+                    resultDiv.style.display = 'block';
+                    successMessage.style.display = 'block';
+                    
+                    // Salvar no histórico
+                    saveToHistory(flaticonUrl, convertedUrl, selectedSize);
+                };
+                
+                img.onerror = function() {
+                    showError('A conversão foi realizada, mas a imagem não pôde ser carregada. Pode ser que o padrão não funcione para este ícone específico.');
+                    resultDiv.style.display = 'block';
+                    previewImage.src = '';
+                };
+                
+                img.src = convertedUrl;
+            });
+            
+            clearHistoryBtn.addEventListener('click', function() {
+                if (confirm('Tem certeza que deseja limpar todo o histórico?')) {
+                    localStorage.removeItem('flaticonConversions');
+                    loadHistory(); // Recarregar a lista vazia
+                }
+            });
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                resultDiv.style.display = 'none';
+            }
+            
+            function saveToHistory(originalUrl, convertedUrl, size) {
+                // Recuperar histórico existente ou criar um novo array
+                const history = JSON.parse(localStorage.getItem('flaticonConversions')) || [];
+                
+                // Adicionar nova conversão ao início do array
+                history.unshift({
+                    originalUrl: originalUrl,
+                    convertedUrl: convertedUrl,
+                    size: size,
+                    date: new Date().toISOString()
+                });
+                
+                // Manter apenas as últimas 50 conversões
+                if (history.length > 50) {
+                    history.pop();
+                }
+                
+                // Salvar no localStorage
+                localStorage.setItem('flaticonConversions', JSON.stringify(history));
+            }
+            
+            function loadHistory() {
+                const history = JSON.parse(localStorage.getItem('flaticonConversions')) || [];
+                historyList.innerHTML = '';
+                
+                if (history.length === 0) {
+                    historyList.innerHTML = '<div class="empty-history">Nenhuma conversão realizada ainda.</div>';
+                    return;
+                }
+                
+                history.forEach((item, index) => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    const date = new Date(item.date).toLocaleString('pt-BR');
+                    
+                    historyItem.innerHTML = `
+                        <div class="history-item-header">
+                            <strong>Conversão em ${date}</strong>
+                            <span>Tamanho: ${item.size}px</span>
+                        </div>
+                        <div class="history-url">
+                            <strong>Original:</strong> ${item.originalUrl}
+                        </div>
+                        <div class="history-url">
+                            <strong>Convertido:</strong> ${item.convertedUrl}
+                        </div>
+                        <div style="display: flex; align-items: center; margin-top: 10px;">
+                            <img src="${item.convertedUrl}" alt="Preview">
+                            <div class="history-actions">
+                                <button class="copy-btn secondary-btn" data-url="${item.convertedUrl}">Copiar URL</button>
+                                <button class="use-btn" data-url="${item.originalUrl}" data-size="${item.size}">Usar Novamente</button>
+                                <button class="delete-btn danger-btn" data-index="${index}">Excluir</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    historyList.appendChild(historyItem);
+                });
+                
+                // Adicionar event listeners aos botões
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const url = this.getAttribute('data-url');
+                        copyToClipboard(url);
+                    });
+                });
+                
+                document.querySelectorAll('.use-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const url = this.getAttribute('data-url');
+                        const size = this.getAttribute('data-size');
+                        
+                        // Preencher o formulário de conversão
+                        flaticonUrlInput.value = url;
+                        sizeSelector.value = size;
+                        
+                        // Voltar para a aba de conversão
+                        converterTab.click();
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        deleteHistoryItem(index);
+                    });
+                });
+            }
+            
+            function deleteHistoryItem(index) {
+                const history = JSON.parse(localStorage.getItem('flaticonConversions')) || [];
+                history.splice(index, 1);
+                localStorage.setItem('flaticonConversions', JSON.stringify(history));
+                loadHistory(); // Recarregar a lista
+            }
+            
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('URL copiado para a área de transferência!');
+                }).catch(err => {
+                    console.error('Erro ao copiar texto: ', err);
+                });
+            }
+            
+            // Preencher com um exemplo para facilitar o teste
+            flaticonUrlInput.value = 'https://www.flaticon.com/free-icon/user_3110478';
+        });
+    </script>
+</body>
+</html>
